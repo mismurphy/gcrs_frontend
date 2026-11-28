@@ -1,0 +1,630 @@
+.bg-light[colspan] {
+  @include media-breakpoint-up(sm) {
+    padding-left: 40px;
+  }
+  @include media-breakpoint-up(md) {
+    padding-left: 48px;
+  }
+  @include media-breakpoint-up(lg) {
+    padding-left: 96px;
+  }
+}
+
+.table thead th::after {
+  position: absolute;
+  content: '';
+  background-color: rgb(240, 240, 240);
+  width: 1px;
+  height: calc(100% - 30px);
+  right: 0px;
+  top: 16px;
+  height: 0;
+}
+.capitalize {
+  text-transform: capitalize;
+}
+.header_bg {
+  background: linear-gradient(135deg, #1c222e, #b2b7be);
+  color: #fff !important;
+}
+
+.header_bg th {
+      border-color: #1c222e !important;
+      color: #fff !important;
+}
+.notification-alert-popup {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  width: 300px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  z-index: 9999;
+  border: 1px solid #dee2e6;
+  animation: slideIn 0.3s ease-out;
+}
+
+.notification-alert-content {
+  padding: 12px 15px;
+}
+
+.notification-alert-popup::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 20px;
+  width: 16px;
+  height: 16px;
+  background: white;
+  transform: rotate(45deg);
+  border-left: 1px solid #dee2e6;
+  border-top: 1px solid #dee2e6;
+}
+
+.notification-unread {
+  background-color: rgba(0, 123, 255, 0.05) !important;
+  border-left: 3px solid #007bff !important;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.fab-notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  
+  background-color: #ff3b30; /* notification red */
+  color: #ffffff;
+  
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  
+  border-radius: 999px; /* fully rounded */
+  border: 2px solid #ffffff; /* creates separation from FAB */
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   Open / close motion
+
+   antd's default zoom runs the dialog from scale(0.2) to 1 over 0.3s on a
+   circ ease, then shrinks it back to 0.2 on close. On a full-width dialog
+   that is a big raster job for the first frames and it reads as a pop
+   rather than a transition. Short travel, soft ease-out, quicker exit than
+   entrance - cheap to composite and it settles instead of snapping.
+
+   antd writes these rules through CSS-in-JS at the same specificity and
+   injects them after this file, so the animation properties need
+   !important to win. Nothing here is important-ed that antd does not
+   already set itself.
+   -------------------------------------------------------------------------- */
+
+@keyframes murphyDialogIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes murphyDialogOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.98) translateY(-4px);
+  }
+}
+
+@keyframes murphyMaskIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes murphyMaskOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.ant-modal-root .ant-modal.ant-zoom-enter.ant-zoom-enter-active,
+.ant-modal-root .ant-modal.ant-zoom-appear.ant-zoom-appear-active {
+  animation-name: murphyDialogIn !important;
+  animation-duration: 220ms !important;
+  /* ease-out quint: most of the travel happens early, then it settles */
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Leaving faster than entering is what stops a close from feeling draggy. */
+.ant-modal-root .ant-modal.ant-zoom-leave.ant-zoom-leave-active {
+  animation-name: murphyDialogOut !important;
+  animation-duration: 160ms !important;
+  animation-timing-function: cubic-bezier(0.4, 0, 1, 1) !important;
+}
+
+/* The mask rides the same clock, otherwise the two read as separate events. */
+.ant-modal-root .ant-modal-mask.ant-fade-enter.ant-fade-enter-active,
+.ant-modal-root .ant-modal-mask.ant-fade-appear.ant-fade-appear-active {
+  animation-name: murphyMaskIn !important;
+  animation-duration: 220ms !important;
+  animation-timing-function: linear !important;
+}
+
+.ant-modal-root .ant-modal-mask.ant-fade-leave.ant-fade-leave-active {
+  animation-name: murphyMaskOut !important;
+  animation-duration: 160ms !important;
+  animation-timing-function: linear !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-modal-root .ant-modal[class*='ant-zoom-'],
+  .ant-modal-root .ant-modal-mask[class*='ant-fade-'] {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Attendance list - non-working days.
+   A week off / public holiday has no punch, so it would otherwise read as a
+   plain absence. The tint says "nobody was expected in" at a glance. It is set
+   on the cells rather than the row because the pinned columns paint their own
+   background, and an untinted #/Employee/Status would break the band.
+--------------------------------------------------------------------------- */
+.attendance-row--weekoff > td.ant-table-cell {
+  background: #eef2ff !important; /* indigo 50 - matches the Week Off tag */
+}
+
+.attendance-row--holiday > td.ant-table-cell {
+  background: #fff7e6 !important; /* amber 50 - matches the Holiday tag */
+}
+
+/* Hover still has to register, so each tint has a slightly deeper partner. */
+.ant-table-tbody > tr.attendance-row--weekoff:hover > td.ant-table-cell {
+  background: #e0e7ff !important;
+}
+
+.ant-table-tbody > tr.attendance-row--holiday:hover > td.ant-table-cell {
+  background: #ffeccc !important;
+}
+
+/* Attendance list - light, airy grid: soft grey caps header, row dividers only. */
+.attendance-table .ant-table {
+  border: 1px solid #eceff3;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.attendance-table .ant-table-thead > tr > th {
+  background: #f7f8fa !important;
+  color: #6b7280 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #eceff3 !important;
+}
+
+.attendance-table .ant-table-thead > tr > th::before {
+  display: none;
+}
+
+/* A theme rule paints the sortable headers' inner title white (meant for the old
+   navy header), so the colour is pinned on the inner elements and on the
+   sorted / hovered states too, not just on the th. */
+.attendance-table .ant-table-thead > tr > th,
+.attendance-table .ant-table-thead > tr > th.ant-table-column-sort,
+.attendance-table .ant-table-thead > tr > th.ant-table-column-has-sorters:hover {
+  background: #f7f8fa !important;
+}
+
+.attendance-table .ant-table-thead > tr > th .ant-table-column-title,
+.attendance-table .ant-table-thead > tr > th .ant-table-column-sorters,
+.attendance-table .ant-table-thead > tr > th span:not(.anticon):not(.ant-table-column-sorter-inner) {
+  color: #6b7280 !important;
+}
+
+/* Sort carets: dark enough to read on the grey header; the svg is pinned to
+   currentColor too, since the same theme rule fills it white. */
+.attendance-table .ant-table-thead .ant-table-column-sorter {
+  display: inline-flex !important;
+  opacity: 1 !important;
+  margin-inline-start: 6px;
+}
+
+.attendance-table .ant-table-thead .ant-table-column-sorter .anticon {
+  color: #9aa1ad !important;
+  opacity: 1 !important;
+  font-size: 10px;
+}
+
+.attendance-table .ant-table-thead .ant-table-column-sorter .anticon svg {
+  fill: currentColor !important;
+  color: inherit !important;
+}
+
+.attendance-table .ant-table-thead > tr > th.ant-table-column-has-sorters:hover .ant-table-column-sorter .anticon {
+  color: #4b5563 !important;
+}
+
+.attendance-table .ant-table-thead .ant-table-column-sorter .anticon.active {
+  color: #f18752 !important;
+}
+
+.attendance-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f1f3f5 !important;
+}
+
+.attendance-table .ant-table-tbody > tr:not(.attendance-row--weekoff):not(.attendance-row--holiday):hover > td.ant-table-cell {
+  background: #fff8f3 !important; /* faint brand orange */
+}
+
+.attendance-tile:hover {
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   Header profile dropdown
+   Palette is the app's own: sidebar navy (#3f4d67) for the
+   identity block, danger red (#f44236) reserved for logout.
+   Menu: identity block, Profile, Change Password, logout.
+   ========================================================= */
+.pc-header .dropdown-user-profile {
+  min-width: 318px;
+  padding: 0;
+  border: 1px solid #e6eaf0;
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(63, 77, 103, 0.18);
+}
+
+.pc-header .dropdown-user-profile .pc-profile-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 18px;
+  background: linear-gradient(135deg, #3f4d67 0%, #33405a 55%, #2b3549 100%);
+  overflow: hidden;
+}
+
+/* Blue wash so the navy block still reads as part of the primary theme. */
+.pc-header .dropdown-user-profile .pc-profile-head::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(4, 169, 245, 0.45) 0%, rgba(4, 169, 245, 0) 70%);
+  pointer-events: none;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-head::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #04a9f5 0%, #3ebfea 100%);
+}
+
+.pc-header .dropdown-user-profile .pc-profile-head-avatar img {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.pc-header .dropdown-user-profile .pc-profile-head-info {
+  position: relative;
+  min-width: 0;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-head-info h6 {
+  margin: 0 0 2px;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-head-info span {
+  display: block;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-header .dropdown-user-profile .dropdown-body {
+  padding: 10px;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #3e4853;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item + .pc-profile-item {
+  margin-top: 2px;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(4, 169, 245, 0.1);
+  color: #04a9f5;
+  font-size: 17px;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* The theme ships a global `.dropdown-menu .dropdown-item i` rule that forces
+   font-size:18px and margin-right:10px on any icon inside a dropdown item. Inside
+   the chip that margin pushes the glyph 5px off-centre, so reset it here. */
+.pc-header .dropdown-user-profile .pc-profile-item-icon i {
+  display: block;
+  margin: 0;
+  font-size: inherit;
+  line-height: 1;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item-caret {
+  margin: 0;
+  font-size: 13px;
+  color: #04a9f5;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item:hover,
+.pc-header .dropdown-user-profile .pc-profile-item:focus,
+.pc-header .dropdown-user-profile .pc-profile-item:active {
+  background: rgba(4, 169, 245, 0.08);
+  border-color: transparent;
+  color: #0387c4;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item:hover .pc-profile-item-icon,
+.pc-header .dropdown-user-profile .pc-profile-item:focus .pc-profile-item-icon {
+  background: #04a9f5;
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(4, 169, 245, 0.35);
+}
+
+.pc-header .dropdown-user-profile .pc-profile-item:hover .pc-profile-item-caret,
+.pc-header .dropdown-user-profile .pc-profile-item:focus .pc-profile-item-caret {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.pc-header .dropdown-user-profile .pc-profile-foot {
+  padding: 14px;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(244, 66, 54, 0.22);
+  border-radius: 10px;
+  background: rgba(244, 66, 54, 0.08);
+  color: #f44236;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-logout i {
+  font-size: 17px;
+}
+
+.pc-header .dropdown-user-profile .pc-profile-logout:hover,
+.pc-header .dropdown-user-profile .pc-profile-logout:focus,
+.pc-header .dropdown-user-profile .pc-profile-logout:active {
+  background: #f44236;
+  border-color: #f44236;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(244, 66, 54, 0.28);
+}
+
+/* =========================================================
+   Murphy mark loader + branded login/logout overlay
+
+   The animation runs on the real logo file, not a traced copy. In the 180x84
+   source the mark sits at x0-90, y0-45 and nothing else occupies that box, so
+   clip-path splits the same image into a mark that draws itself and a wordmark
+   that holds still. Every measurement derives from --logo-w.
+   ========================================================= */
+.murphy-mark {
+  --logo-w: 200px;
+  --mark-h: calc(var(--logo-w) * 45 / 180);
+  --draw-ms: 2000ms;
+  position: relative;
+  width: var(--logo-w);
+  height: calc(var(--logo-w) * 84 / 180);
+}
+
+.murphy-mark span {
+  position: absolute;
+  inset: 0;
+  background-image: var(--logo-src);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* everything except the mark's box */
+.murphy-mark-word {
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 0 100%, 0 var(--mark-h), 50% var(--mark-h));
+}
+
+/* the mark, revealed by a feathered gradient travelling across it */
+.murphy-mark-m {
+  clip-path: inset(0 50% calc(var(--logo-w) * 39 / 180) 0);
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    #000 30%,
+    rgba(0, 0, 0, 0.86) 38%,
+    rgba(0, 0, 0, 0.5) 46%,
+    rgba(0, 0, 0, 0.16) 54%,
+    transparent 63%
+  );
+  mask-image: linear-gradient(
+    100deg,
+    #000 30%,
+    rgba(0, 0, 0, 0.86) 38%,
+    rgba(0, 0, 0, 0.5) 46%,
+    rgba(0, 0, 0, 0.16) 54%,
+    transparent 63%
+  );
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: murphyMarkDraw var(--draw-ms) cubic-bezier(0.35, 0.02, 0.22, 1) forwards;
+}
+
+/* 95% parks the gradient's transparent tail over the mark; 0% brings its opaque
+   head across. Going past either end slides the mask clear of the element, and
+   because it does not repeat, the mark then reads as vanishing rather than
+   drawing - which is the failure this range exists to avoid. */
+@keyframes murphyMarkDraw {
+  from {
+    -webkit-mask-position: 95% 0;
+    mask-position: 95% 0;
+  }
+  to {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+
+.murphy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* above Ant's modal layer (1000) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  animation: murphyOverlayIn 200ms ease-out;
+}
+
+/* a warm lift behind the mark so the screen is not a flat white sheet */
+.murphy-overlay::before {
+  content: '';
+  position: absolute;
+  width: min(560px, 80vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 112, 48, 0.09) 0%, rgba(240, 112, 48, 0) 68%);
+  pointer-events: none;
+}
+
+.murphy-overlay-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.murphy-overlay-title {
+  margin: 18px 0 0;
+  color: #1d2630;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.murphy-overlay-sub {
+  margin: 0;
+  color: #5b6b79;
+  font-size: 0.8125rem;
+}
+
+@keyframes murphyOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .murphy-mark-m {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .murphy-overlay {
+    animation: none;
+  }
+}
