@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp /tmp/eslint-recheck.json \"C:/Users/HARSH/AppData/Local/Temp/claude/d--Fairdeals-MURPHY-LIVE-frotnend-hrms/db230c65-4b6c-45c9-9a23-fa363c91505c/scratchpad/eslint-recheck.json\")",
+      "Bash(node -e ' *)",
+      "Bash(node --max-old-space-size=8192 ./node_modules/vite/bin/vite.js build)",
+      "Bash(git stash *)",
+      "Bash(corepack yarn *)"
+    ]
+  }
+}
