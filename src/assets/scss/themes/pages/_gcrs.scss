@@ -1,0 +1,1973 @@
+// ============================
+//    Sales Reward (GCRS) screens
+// ============================
+// Uses the same theme variables as the rest of the app (colors, radius, card shadow).
+// Tables keep the app-wide dark header from style.scss.
+
+// One font everywhere: antd components (tables, inputs, selects, tags, modals, dropdowns) set their own
+// system font; make them use the theme's Open Sans like the rest of the page. `body` raises the
+// specificity above antd's generated `:where(.css-…).ant-x` rules.
+body [class^='ant-'],
+body [class*=' ant-'] {
+  font-family: $font-family-sans-serif;
+}
+
+// Popups above the app chrome: the theme's header (.pc-header) sits at z-index 1025 and antd puts
+// modals at 1000, so a modal's title and top fields were hidden behind the header. Lift modals just
+// above it; antd still stacks the dropdowns and date pickers opened inside a modal above the modal.
+.ant-modal-root .ant-modal-mask,
+.ant-modal-root .ant-modal-wrap {
+  z-index: 1030;
+}
+
+// ---- Status colours ------------------------------------------------------------------------
+// The theme's own bg-light-success / -warning put #1de9b6 / #f4c22b text on a pale tint, which is
+// too faint to read; these use the same theme colours, shaded until the text is readable.
+$gcrs-done: shade-color($green, 45%);
+$gcrs-done-bg: tint-color($green, 85%);
+$gcrs-todo: shade-color($orange, 35%);
+$gcrs-todo-bg: tint-color($orange, 85%);
+$gcrs-info: shade-color($blue, 30%);
+$gcrs-info-bg: tint-color($blue, 88%);
+$gcrs-link: shade-color($primary, 25%);
+// buttons and selected tabs: the sidebar colour (--pc-sidebar-background)
+$gcrs-nav: #3f4d67;
+$gcrs-nav-hover: #4e5f80;
+
+// a small status label: Done / Action needed / Not started
+.gcrs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: $border-radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  text-decoration: none;
+
+  i {
+    font-size: 14px;
+  }
+
+  &--done {
+    background: $gcrs-done-bg;
+    color: $gcrs-done;
+  }
+  &--todo {
+    background: $gcrs-todo-bg;
+    color: $gcrs-todo;
+  }
+  &--info {
+    background: $gcrs-info-bg;
+    color: $gcrs-info;
+  }
+  &--idle {
+    background: $gray-200;
+    color: $gray-600;
+  }
+}
+
+a.gcrs-pill:hover {
+  filter: brightness(0.97);
+}
+
+.gcrs-text-done {
+  color: $gcrs-done;
+}
+.gcrs-text-todo {
+  color: $gcrs-todo;
+}
+
+.gcrs-link {
+  color: $gcrs-link;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: shade-color($primary, 40%);
+    text-decoration: underline;
+  }
+}
+
+// the ⓘ next to a title: the explanation is in its tooltip
+.gcrs-info {
+  font-size: 16px;
+  font-weight: 400;
+  color: $gray-500;
+  cursor: help;
+  line-height: 1;
+  vertical-align: middle;
+
+  &:hover,
+  &:focus {
+    color: $gcrs-link;
+    outline: none;
+  }
+}
+
+// one-line notice (replaces antd's Alert on these screens)
+.gcrs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid $gray-200;
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: $white;
+  font-size: 13px;
+  color: $gray-800;
+
+  &__icon {
+    font-size: 18px;
+    line-height: 20px;
+    flex-shrink: 0;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  &__desc {
+    margin-top: 4px;
+    color: $gray-700;
+    line-height: 1.5;
+  }
+
+  &__action {
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  &--info {
+    border-left-color: $primary;
+    background: tint-color($blue, 94%);
+    .gcrs-note__icon {
+      color: $gcrs-info;
+    }
+  }
+  &--warning {
+    border-left-color: $orange;
+    background: tint-color($orange, 92%);
+    .gcrs-note__icon {
+      color: $gcrs-todo;
+    }
+  }
+  &--success {
+    border-left-color: $green;
+    background: $gcrs-done-bg;
+    .gcrs-note__icon {
+      color: $gcrs-done;
+    }
+  }
+  &--error {
+    border-left-color: $red;
+    background: tint-color($red, 92%);
+    .gcrs-note__icon {
+      color: shade-color($red, 20%);
+    }
+  }
+}
+
+// a thin progress bar
+.gcrs-meter {
+  position: relative;
+  height: 6px;
+  background: $gray-200;
+  border-radius: 3px;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: $gray-400;
+  }
+
+  &--done > span {
+    background: shade-color($green, 15%);
+  }
+  &--todo > span {
+    background: $orange;
+  }
+  &--info > span {
+    background: $primary;
+  }
+
+  // the pass-mark line
+  > i {
+    position: absolute;
+    top: -4px;
+    width: 2px;
+    height: 14px;
+    background: $gray-800;
+    border-radius: 1px;
+  }
+}
+
+// ---- Overview (laid out like the "Flick" sales-incentive dashboard) ----------------------------
+// Flat cards: a thin border in place of the shadow, rounder corners, light table headers, and
+// readable section titles (the theme's card title is 0.875rem).
+$gcrs-border: $gray-200;
+
+.gcrs-dash {
+  .card {
+    border: 1px solid $gcrs-border;
+    border-radius: 10px;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  .card .card-header {
+    padding: 16px 20px;
+
+    h5 {
+      font-size: 15px;
+      font-weight: 600;
+      color: $gray-800;
+    }
+
+    small {
+      font-size: 13px;
+    }
+  }
+}
+
+// a number card: small icon + label, then the big value
+.gcrs-tile {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  background: $white;
+  border: 1px solid $gcrs-border;
+  border-radius: 10px;
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: $gray-600;
+  }
+
+  &__icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    background: $gray-200;
+    color: $gray-600;
+
+    &--done {
+      background: $gcrs-done-bg;
+      color: $gcrs-done;
+    }
+    &--todo {
+      background: $gcrs-todo-bg;
+      color: $gcrs-todo;
+    }
+    &--info {
+      background: $gcrs-info-bg;
+      color: $gcrs-info;
+    }
+  }
+
+  &__value {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: $gray-800;
+
+    small {
+      font-size: 15px;
+      font-weight: 400;
+      color: $gray-500;
+    }
+  }
+}
+
+// a number card that is a link: lifts a little on hover, an arrow shows where it goes
+.gcrs-tile--link {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    border-color: tint-color($primary, 50%);
+    box-shadow: 0 6px 16px rgba($gray-800, 0.08);
+    transform: translateY(-2px);
+    outline: none;
+
+    .gcrs-tile__go {
+      opacity: 1;
+    }
+  }
+}
+
+.gcrs-tile__go {
+  margin-left: auto;
+  font-size: 16px;
+  color: $gcrs-link;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+// the one next action, top right of the Overview
+.gcrs-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  border-radius: 8px;
+
+  &__label {
+    padding: 1px 8px;
+    border-radius: $border-radius-pill;
+    background: rgba($white, 0.35);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+}
+
+// the month's four steps as tabs, joined by the bottom line
+.gcrs-steptabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid $gcrs-border;
+}
+
+.gcrs-steptab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-left: 1px solid $gcrs-border;
+  background: $white;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+
+  &:first-child {
+    border-left: 0;
+  }
+
+  &:hover {
+    background: $gray-100;
+  }
+
+  &:focus-visible {
+    outline: 2px solid tint-color($primary, 40%);
+    outline-offset: -2px;
+  }
+
+  &.is-sel {
+    background: tint-color($gcrs-nav, 92%);
+    border-bottom-color: $gcrs-nav;
+  }
+
+  &.is-now:not(.is-sel) {
+    border-bottom-color: tint-color($orange, 40%);
+  }
+
+  &__title {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: $gray-800;
+    line-height: 1.3;
+  }
+
+  &__sum {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.gcrs-text-idle {
+  color: $gray-500;
+}
+
+// the open step: what it needs on the left, its button on the right
+.gcrs-steppanel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 18px 20px;
+
+  &__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+// a small clickable pill: "Salaries 0 / 30"
+.gcrs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid tint-color($orange, 60%);
+  border-radius: $border-radius-pill;
+  background: $gcrs-todo-bg;
+  color: shade-color($orange, 50%);
+  font-size: 13px;
+  text-decoration: none;
+  transition: border-color 0.15s;
+
+  b {
+    font-weight: 600;
+    color: $gcrs-todo;
+  }
+
+  &:hover {
+    color: shade-color($orange, 50%);
+    border-color: $orange;
+  }
+}
+
+@include media-breakpoint-down(xl) {
+  .gcrs-steptabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gcrs-steptab:nth-child(3) {
+    border-left: 0;
+  }
+  .gcrs-steptab:nth-child(n + 3) {
+    border-top: 1px solid $gcrs-border;
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .gcrs-steptabs {
+    grid-template-columns: 1fr;
+  }
+  .gcrs-steptab {
+    border-left: 0;
+    border-top: 1px solid $gcrs-border;
+
+    &:first-child {
+      border-top: 0;
+    }
+  }
+}
+
+// filter tabs above a table: All 7 / Needs data 6 / Complete 1
+.gcrs-filter {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 8px;
+  background: $gray-100;
+  border: 1px solid $gcrs-border;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $gray-600;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      color 0.15s;
+
+    span {
+      min-width: 20px;
+      padding: 0 6px;
+      border-radius: $border-radius-pill;
+      background: $gray-200;
+      font-size: 11px;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    &:hover {
+      color: $gray-800;
+    }
+
+    &.on {
+      background: $gcrs-nav;
+      color: $white;
+      box-shadow: 0 1px 3px rgba($gcrs-nav, 0.3);
+
+      span {
+        background: rgba($white, 0.25);
+        color: $white;
+      }
+    }
+  }
+}
+
+// a table row that opens something when pressed
+.gcrs-row-link {
+  cursor: pointer;
+
+  &:hover .gcrs-kpi-name {
+    color: $gcrs-link;
+  }
+}
+
+// columns keep their share of the width, so there is no empty gap in the middle
+.gcrs-fixed-table {
+  table-layout: fixed;
+  min-width: 880px;
+}
+
+// Flick-style table: light header, thin row lines (the app's dark header stays everywhere else)
+.gcrs-clean-table {
+  thead th {
+    background: $gray-100 !important;
+    color: $gray-600 !important;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid $gcrs-border;
+  }
+
+  td {
+    border-color: $gray-200;
+    font-size: 13px;
+  }
+}
+
+// a KPI's coloured icon: set --kpi to the KPI colour
+.gcrs-kpi-icon {
+  --kpi: #{$primary};
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--kpi);
+  background: color-mix(in srgb, var(--kpi) 12%, $white);
+}
+
+.gcrs-kpi-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: $gray-800;
+  text-decoration: none;
+
+  &:hover {
+    color: $gcrs-link;
+  }
+}
+
+.gcrs-weight {
+  font-size: 15px;
+  font-weight: 600;
+  color: $gray-800;
+}
+
+// ---- Buttons: one colour on every Sales Reward screen, the sidebar's ----------------------------
+// The theme's .primary-btn is orange with !important (style.scss); on these screens it takes the
+// sidebar colour instead. antd buttons get the same colour from GcrsLayout's ConfigProvider.
+
+.gcrs-root {
+  .btn.primary-btn,
+  .btn.btn-primary {
+    background-color: $gcrs-nav !important;
+    border: 1px solid $gcrs-nav !important;
+    color: $white !important;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+
+    &:hover,
+    &:focus-visible,
+    &:active {
+      background-color: $gcrs-nav-hover !important;
+      border-color: $gcrs-nav-hover !important;
+      color: $white !important;
+      box-shadow: 0 4px 12px rgba($gcrs-nav, 0.25);
+    }
+  }
+
+  .btn.btn-outline-secondary {
+    border-color: tint-color($gcrs-nav, 55%);
+    color: $gcrs-nav;
+    background: $white;
+
+    &:hover,
+    &:focus-visible {
+      background: $gcrs-nav;
+      border-color: $gcrs-nav;
+      color: $white;
+    }
+  }
+}
+
+// the action button in a KPI row: same size everywhere, outline in the sidebar colour
+.gcrs-fix-btn {
+  min-width: 104px;
+  padding: 4px 12px;
+  border: 1px solid tint-color($gcrs-nav, 55%);
+  border-radius: 6px;
+  background: $white;
+  color: $gcrs-nav;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: $gcrs-nav;
+    border-color: $gcrs-nav;
+    color: $white;
+  }
+
+  &--ghost {
+    border-color: $gray-300;
+    color: $gray-700;
+
+    &:hover {
+      background: $gray-100;
+      border-color: $gray-400;
+      color: $gray-800;
+    }
+  }
+}
+
+// hover on the clickable rows of a list card
+.gcrs-list .gcrs-list-row {
+  margin: 0 -12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: 8px;
+  transition: background 0.15s;
+
+  &:first-child {
+    padding-top: 10px;
+  }
+
+  &:hover {
+    background: $gray-100;
+  }
+}
+
+// the "people missing" number in front of a blocker
+.gcrs-count {
+  width: 56px;
+  flex-shrink: 0;
+  padding: 6px 0;
+  border-radius: 8px;
+  text-align: center;
+  background: $gcrs-todo-bg;
+  color: $gcrs-todo;
+  line-height: 1.1;
+
+  b {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  small {
+    font-size: 11px;
+  }
+}
+
+// leaderboard rank: 1-3 get a medal colour
+.gcrs-rank {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: $gray-200;
+  color: $gray-600;
+
+  &--1 {
+    background: #fdf0c4;
+    color: #8a6a00;
+  }
+  &--2 {
+    background: #e9edf1;
+    color: #4a5866;
+  }
+  &--3 {
+    background: #f6e1d2;
+    color: #8a4b22;
+  }
+}
+
+.gcrs-step-no {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+  background: $gray-200;
+  color: $gray-600;
+
+  &--done {
+    background: $gcrs-done-bg;
+    color: $gcrs-done;
+  }
+  &--todo {
+    background: $orange;
+    color: #fff;
+  }
+  &--info {
+    background: $gcrs-info-bg;
+    color: $gcrs-info;
+  }
+}
+
+.gcrs-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-radius: $border-radius-lg;
+  background: $gcrs-todo-bg;
+  border: 1px solid tint-color($orange, 70%);
+  border-left: 4px solid $orange;
+  color: shade-color($orange, 50%);
+  font-size: 14px;
+
+  > i {
+    font-size: 20px;
+    color: $gcrs-todo;
+  }
+}
+
+.gcrs-kpi-table {
+  margin-bottom: 0;
+
+  td {
+    vertical-align: middle;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  th,
+  td {
+    &:first-child {
+      padding-left: 20px;
+    }
+    &:last-child {
+      padding-right: 20px;
+      text-align: right;
+    }
+  }
+
+  .gcrs-kpi-desc {
+    max-width: 640px;
+  }
+}
+
+.gcrs-list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid $gray-200;
+  color: $gray-800;
+  text-decoration: none;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  &:hover {
+    color: $gray-800;
+
+    .gcrs-link {
+      text-decoration: underline;
+    }
+  }
+}
+
+// KPI description under its name: up to two lines, full text on hover
+.gcrs-kpi-desc {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: $gray-600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// ---- Score sheet: one person's statement ---------------------------------------------------------
+.gcrs-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $gcrs-info-bg;
+  color: $gcrs-info;
+  font-size: 16px;
+  font-weight: 600;
+
+  &--sm {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+}
+
+// a number card: small label, big value, a meter or pill, one muted line
+.gcrs-stat {
+  height: 100%;
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $gray-600;
+  }
+
+  .value {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $gray-800;
+
+    small {
+      font-size: 14px;
+      font-weight: 400;
+      color: $gray-600;
+    }
+  }
+
+  .note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: $gray-600;
+    margin-top: auto;
+  }
+}
+
+// the score ring: set --pct (0-100) and the tone class
+.gcrs-ring {
+  --pct: 0;
+  --ring: #{$primary};
+  position: relative;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring) calc(var(--pct) * 1%), $gray-200 0);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: $white;
+  }
+
+  > span {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: $gray-800;
+  }
+
+  &--done {
+    --ring: #{shade-color($green, 15%)};
+  }
+  &--todo {
+    --ring: #{$orange};
+  }
+}
+
+// where the marks came from: one bar, a block per KPI
+.gcrs-stack {
+  display: flex;
+  height: 28px;
+  border-radius: $border-radius;
+  overflow: hidden;
+  background: $gray-200;
+
+  > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $white;
+    font-size: 12px;
+    font-weight: 600;
+    border-right: 2px solid $white;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}
+
+.gcrs-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px 24px;
+  margin-top: 16px;
+
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: $gray-700;
+  }
+
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  b {
+    margin-left: auto;
+    font-weight: 600;
+    color: $gray-800;
+  }
+}
+
+// the quarter's months, one tile each
+.gcrs-month {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  padding: 16px;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius-lg;
+  background: $white;
+  color: $gray-800;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: $gray-400;
+  }
+
+  &--on {
+    border-color: $primary;
+    box-shadow: 0 0 0 1px $primary;
+  }
+
+  &--future {
+    border-style: dashed;
+    background: $gray-100;
+    color: $gray-600;
+    cursor: default;
+
+    &:hover {
+      border-color: $gray-300;
+    }
+  }
+
+  .name {
+    font-size: 13px;
+    font-weight: 600;
+    color: $gray-600;
+  }
+
+  .value {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+// People: the reporting tree
+.gcrs-org {
+  overflow-x: auto;
+  padding: 4px 0 12px;
+
+  ul {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    padding: 20px 0 0;
+    list-style: none;
+    position: relative;
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 8px 0;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 50%;
+      width: 50%;
+      height: 20px;
+      border-top: 2px solid $gray-400;
+    }
+
+    &::after {
+      right: auto;
+      left: 50%;
+      border-left: 2px solid $gray-400;
+    }
+
+    &:only-child {
+      padding-top: 0;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+
+    &:first-child::before,
+    &:last-child::after {
+      border: 0 none;
+    }
+
+    &:last-child::before {
+      border-right: 2px solid $gray-400;
+      border-radius: 0 $border-radius-lg 0 0;
+    }
+
+    &:first-child::after {
+      border-radius: $border-radius-lg 0 0 0;
+    }
+  }
+
+  ul ul::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 20px;
+    border-left: 2px solid $gray-400;
+  }
+}
+
+.gcrs-org-ses {
+  margin: 0 0 0 22px;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 2px solid $gray-400;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: stretch;
+
+  > li {
+    position: relative;
+    padding: 0 0 0 12px;
+    display: block;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      width: 14px;
+      height: 0;
+      border-top: 2px solid $gray-400;
+      border-right: 0;
+    }
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// ---- People screen + shared table look ------------------------------------------------------------
+
+// a number card can carry one short line under the value; as a button it resets the browser look
+.gcrs-tile__sub {
+  margin-top: -6px;
+  font-size: 12px;
+  color: $gray-600;
+}
+
+button.gcrs-tile {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gcrs-tile.is-on {
+  border-color: $gcrs-nav;
+  box-shadow: 0 0 0 1px $gcrs-nav;
+}
+
+// a button with an icon in front
+.gcrs-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.gcrs-spin {
+  animation: gcrs-spin 0.9s linear infinite;
+}
+
+@keyframes gcrs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// data problems by type: one chip each, pressing one filters the table
+.gcrs-issue-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.gcrs-issue-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid $gray-200;
+  border-radius: 10px;
+  background: $white;
+  color: $gray-800;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+
+  > i {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    background: tint-color($red, 90%);
+    color: shade-color($red, 15%);
+  }
+
+  &__label {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  b {
+    font-size: 18px;
+    font-weight: 600;
+    color: shade-color($red, 15%);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: tint-color($gcrs-nav, 50%);
+    box-shadow: 0 4px 12px rgba($gray-800, 0.06);
+  }
+
+  &.is-on {
+    border-color: $gcrs-nav;
+    background: tint-color($gcrs-nav, 92%);
+    box-shadow: 0 0 0 1px $gcrs-nav;
+  }
+
+  &.is-zero {
+    cursor: default;
+    color: $gray-500;
+
+    > i {
+      background: $gray-100;
+      color: $gray-400;
+    }
+
+    b {
+      color: $gray-400;
+    }
+  }
+}
+
+// a person's problem in the table
+.gcrs-issue-tag {
+  display: inline-block;
+  max-width: 220px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: tint-color($red, 90%);
+  color: shade-color($red, 30%);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+
+  &--info {
+    background: $gray-200;
+    color: $gray-700;
+  }
+
+  &--more {
+    background: $gray-200;
+    color: $gray-700;
+    font-weight: 600;
+    cursor: help;
+  }
+}
+
+// position in the pool, one colour per level
+.gcrs-pos {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: $border-radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &--bm {
+    background: tint-color($gcrs-nav, 85%);
+    color: $gcrs-nav;
+  }
+  &--tsm {
+    background: $gcrs-info-bg;
+    color: $gcrs-info;
+  }
+  &--se {
+    background: tint-color($primary, 92%);
+    color: shade-color($primary, 15%);
+  }
+}
+
+.gcrs-avatar--off {
+  background: $gray-200;
+  color: $gray-500;
+}
+
+// filter tabs + active filter + count + search, in one row above a table
+.gcrs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 14px;
+
+  &__count {
+    font-size: 13px;
+    color: $gray-600;
+  }
+
+  .gcrs-search {
+    width: 280px;
+    max-width: 100%;
+    margin-left: auto;
+    border-radius: 8px;
+  }
+}
+
+.gcrs-active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 12px;
+  border: 1px solid $gcrs-nav;
+  border-radius: $border-radius-pill;
+  background: tint-color($gcrs-nav, 92%);
+  color: $gcrs-nav;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: tint-color($gcrs-nav, 85%);
+  }
+}
+
+// tabs inside a card: icon + label, the active one in the sidebar colour
+.gcrs-tabs {
+  .ant-tabs-tab {
+    font-weight: 600;
+    color: $gray-600;
+  }
+
+  .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: $gcrs-nav;
+  }
+
+  .ant-tabs-ink-bar {
+    background: $gcrs-nav;
+  }
+}
+
+// antd tables on every Sales Reward screen: light header, thin rows (style.scss makes every th dark)
+.gcrs-root .ant-table-wrapper {
+  .ant-table-thead > tr > th {
+    background: $gray-100 !important;
+    color: $gray-600 !important;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid $gray-200;
+
+    span,
+    .ant-table-column-title {
+      color: $gray-600 !important;
+    }
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .ant-table-tbody > tr > td {
+    border-bottom-color: $gray-200;
+  }
+
+  .ant-table-tbody > tr.gcrs-row-off > td {
+    background: $gray-100;
+  }
+}
+
+// ---- Score sheet ------------------------------------------------------------------------------------
+
+.gcrs-tile__icon--bad {
+  background: tint-color($red, 88%);
+  color: shade-color($red, 15%);
+}
+
+// "Payout this month ₹0", top right
+.gcrs-payout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 6px 14px;
+  border: 1px solid $gray-200;
+  border-radius: 10px;
+  background: $white;
+  line-height: 1.2;
+
+  span {
+    font-size: 12px;
+    color: $gray-600;
+  }
+
+  b {
+    font-size: 20px;
+    font-weight: 600;
+    color: $gray-800;
+  }
+}
+
+// the team table: one grid per row, a row opens to show what is missing
+.gcrs-sheet {
+  &__head,
+  &__row {
+    display: grid;
+    gap: 10px;
+    align-items: center;
+    padding: 0 20px;
+  }
+
+  &__head {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    background: $gray-100;
+    border-top: 1px solid $gray-200;
+    border-bottom: 1px solid $gray-200;
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-600;
+
+    small {
+      font-size: 11px;
+      font-weight: 400;
+      color: $gray-500;
+    }
+  }
+
+  &__item {
+    border-bottom: 1px solid $gray-200;
+
+    &.is-open {
+      background: tint-color($gcrs-nav, 95%);
+      box-shadow: inset 3px 0 0 $gcrs-nav;
+    }
+
+    &.is-off .gcrs-sheet__row {
+      color: $gray-500;
+    }
+  }
+
+  &__row {
+    width: 100%;
+    min-height: 60px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    color: $gray-800;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+      background: $gray-100;
+    }
+
+    &:focus-visible {
+      outline: 2px solid tint-color($gcrs-nav, 40%);
+      outline-offset: -2px;
+    }
+
+    .gcrs-meter {
+      margin-top: 4px;
+      height: 4px;
+    }
+  }
+
+  &__caret {
+    font-size: 14px;
+    color: $gray-500;
+    transition: transform 0.15s;
+  }
+
+  &__item.is-open &__caret {
+    transform: rotate(90deg);
+    color: $gcrs-nav;
+  }
+
+  &__more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 4px 20px 16px 58px;
+    font-size: 13px;
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    color: $gray-600;
+
+    b {
+      color: $gray-800;
+      font-weight: 600;
+    }
+  }
+}
+
+// one KPI mark in the score sheet
+.gcrs-score {
+  display: inline-block;
+  min-width: 38px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: $gray-800;
+
+  &--full {
+    background: $gcrs-done-bg;
+    color: $gcrs-done;
+  }
+
+  &--missing {
+    background: tint-color($red, 92%);
+    color: shade-color($red, 15%);
+  }
+}
+
+// ---- Month run ----------------------------------------------------------------------------------------
+
+// one card per month; the month to work on now has a sidebar-colour top edge
+.gcrs-month-card {
+  transition: box-shadow 0.15s;
+
+  &.is-current {
+    border-top: 3px solid $gcrs-nav !important;
+    box-shadow: 0 6px 18px rgba($gray-800, 0.06) !important;
+  }
+
+  &.is-waiting {
+    background: $gray-100;
+  }
+
+  &__now {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $gcrs-nav;
+  }
+
+  &__block,
+  &__warn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+
+    > i {
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+  }
+
+  &__block {
+    background: $white;
+    border: 1px dashed $gray-300;
+    color: $gray-700;
+
+    > i {
+      color: $gray-500;
+    }
+  }
+
+  &__warn {
+    background: $gcrs-todo-bg;
+    color: shade-color($orange, 45%);
+
+    > i {
+      color: $gcrs-todo;
+    }
+  }
+}
+
+// ready → closed → approved, as dots joined by a line
+.gcrs-track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+
+    // the line to the previous dot
+    &:not(:first-child)::before {
+      content: '';
+      position: absolute;
+      top: 11px;
+      right: 50%;
+      width: 100%;
+      height: 2px;
+      background: $gray-200;
+    }
+
+    &.is-done:not(:first-child)::before {
+      background: shade-color($green, 15%);
+    }
+  }
+
+  &__dot {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid $gray-300;
+    background: $white;
+    color: $white;
+    font-size: 13px;
+  }
+
+  .is-done &__dot {
+    border-color: shade-color($green, 15%);
+    background: shade-color($green, 15%);
+  }
+
+  .is-now:not(.is-done) &__dot {
+    border-color: $gcrs-nav;
+    box-shadow: 0 0 0 4px tint-color($gcrs-nav, 85%);
+  }
+
+  &__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-800;
+  }
+
+  &__text {
+    font-size: 11px;
+    color: $gray-600;
+  }
+}
+
+// "Right now": one bar in three colours, with counts under it
+.gcrs-split {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: $gray-200;
+
+  > span {
+    height: 100%;
+  }
+}
+
+.gcrs-split--done {
+  background: shade-color($green, 15%);
+}
+.gcrs-split--bad {
+  background: $red;
+}
+.gcrs-split--todo {
+  background: tint-color($orange, 30%);
+}
+
+.gcrs-split__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: $gray-700;
+
+  i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    vertical-align: middle;
+  }
+
+  b {
+    font-weight: 600;
+    color: $gray-800;
+  }
+}
+
+// quarter progress: one segment per month
+.gcrs-qbar {
+  display: flex;
+  gap: 4px;
+
+  &__seg {
+    flex: 1;
+    padding: 6px 0;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    background: $gray-100;
+    color: $gray-600;
+    border: 1px dashed $gray-300;
+
+    &--closed {
+      background: $gcrs-info-bg;
+      color: $gcrs-info;
+      border: 1px solid tint-color($blue, 60%);
+    }
+
+    &--approved {
+      background: $gcrs-done-bg;
+      color: $gcrs-done;
+      border: 1px solid tint-color($green, 50%);
+    }
+  }
+}
+
+// ---- Statement ------------------------------------------------------------------------------------------
+
+// month tiles: the status pill keeps its own width instead of stretching across the tile
+.gcrs-month {
+  align-items: flex-start;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
+
+  &:not(.gcrs-month--future):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba($gray-800, 0.08);
+  }
+
+  &--on {
+    border-color: $gcrs-nav;
+    box-shadow: 0 0 0 1px $gcrs-nav;
+    background: tint-color($gcrs-nav, 95%);
+  }
+}
+
+// the statement's number cards get the same flat look as the Overview
+.gcrs-dash .gcrs-stat .label {
+  color: $gray-600;
+}
+
+// the quarter as tabs at the top of a statement: one per month + the quarter end
+.gcrs-qtabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gcrs-qtab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 1px solid $gray-200;
+  border-radius: 10px;
+  background: $white;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+
+  &:hover {
+    border-color: tint-color($gcrs-nav, 50%);
+  }
+
+  &.is-on {
+    border-color: $gcrs-nav;
+    background: tint-color($gcrs-nav, 94%);
+    box-shadow: inset 0 -3px 0 $gcrs-nav;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-600;
+
+    i.ph-lock-simple {
+      color: $gray-500;
+    }
+  }
+
+  &__value {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $gray-800;
+  }
+
+  &__state {
+    font-size: 12px;
+    font-weight: 600;
+    color: $gray-500;
+  }
+
+  &--end {
+    cursor: default;
+    border-style: dashed;
+    background: $gray-100;
+
+    &:hover {
+      border-color: $gray-200;
+    }
+  }
+}
+
+@include media-breakpoint-down(md) {
+  .gcrs-qtabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// the month in one card: four equal cells split by thin lines, the marks bar under them
+.gcrs-sum {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 20px;
+    border-left: 1px solid $gray-200;
+
+    &:first-child {
+      border-left: 0;
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $gray-600;
+  }
+
+  &__value {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $gray-800;
+
+    small {
+      font-size: 14px;
+      font-weight: 400;
+      color: $gray-500;
+    }
+  }
+
+  &__note {
+    font-size: 12px;
+    color: $gray-600;
+  }
+
+  &__bar {
+    padding: 16px 20px 18px;
+    border-top: 1px solid $gray-200;
+
+    .gcrs-stack {
+      height: 22px;
+    }
+  }
+}
+
+@include media-breakpoint-down(xl) {
+  .gcrs-sum {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    &__cell:nth-child(3) {
+      border-left: 0;
+    }
+    &__cell:nth-child(n + 3) {
+      border-top: 1px solid $gray-200;
+    }
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  .gcrs-sum {
+    grid-template-columns: 1fr;
+
+    &__cell {
+      border-left: 0;
+      border-top: 1px solid $gray-200;
+
+      &:first-child {
+        border-top: 0;
+      }
+    }
+  }
+}
+
+// a smaller score ring for the summary card
+.gcrs-ring--sm {
+  width: 52px;
+  height: 52px;
+
+  &::after {
+    inset: 6px;
+  }
+
+  > span {
+    font-size: 11px;
+  }
+}

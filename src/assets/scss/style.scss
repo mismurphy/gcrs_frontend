@@ -1,0 +1,253 @@
+/**======================================================================
+=========================================================================
+Template Name: Datta able - Admin Template
+Author: Codedthemes
+Support: https://codedthemes.support-hub.io/
+File: style.css
+
+1.  Generic-class css
+2.  Custom css
+3.  Sidebar css
+4.  header css
+5.  footer css
+6.  Common layout css
+7.  Avatar css
+8.  Badge css
+9.  Button css
+10. Dropdown css
+11. Card css
+12. Progress css
+13. Table css
+14. Form css
+15. Authentication css
+16. Icon layouts css
+
+=========================================================================
+=================================================================================== */
+
+// main framework
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+
+@import 'settings/color-variables';
+@import 'settings/theme-variables';
+@import 'settings/bootstrap-variables';
+
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/navbar';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/accordion';
+@import 'bootstrap/scss/breadcrumb';
+@import 'bootstrap/scss/pagination';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/tooltip';
+@import 'bootstrap/scss/popover';
+@import 'bootstrap/scss/carousel';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/offcanvas';
+@import 'bootstrap/scss/placeholders';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities';
+@import 'bootstrap/scss/utilities/api';
+
+// main framework
+@import 'themes/generic';
+@import 'themes/general';
+
+// Layouts
+@import 'themes/layouts/pc-sidebar';
+@import 'themes/layouts/pc-header';
+@import 'themes/layouts/pc-footer';
+@import 'themes/layouts/pc-common';
+
+// Components
+@import 'themes/components/avatar';
+@import 'themes/components/badge';
+@import 'themes/components/button';
+@import 'themes/components/dropdown';
+@import 'themes/components/card';
+@import 'themes/components/progress';
+@import 'themes/components/table';
+@import 'themes/components/form';
+
+// pages
+@import 'themes/pages/authentication';
+@import 'themes/pages/gcrs';
+
+.swal2-front {
+  z-index: 2000 !important;
+}
+
+.background-header {
+  background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+}
+
+.table-background-color,
+th {
+  background: linear-gradient(135deg, #2c3e50, #2c3e50) !important;
+  color: #fff !important;
+
+  span {
+    color: #fff !important;
+  }
+
+  th {
+    color: #fff !important;
+
+  }
+
+  svg {
+    color: #fff !important;
+  }
+}
+
+.TableRowColumnFilters {
+  background: #fff !important
+}
+
+.modal-header {
+  background: linear-gradient(135deg, #131f36, #b2b7be) !important;
+
+  color: #fff !important;
+
+  .modal-title,
+  .h4 {
+    color: #fff !important;
+  }
+}
+
+.table-container-box {
+  background: linear-gradient(135deg, #2c3e50, #2c3e50) !important;
+}
+
+// .card-header {
+// background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+
+//   // color: #fff !important;
+// h5,h6 ,h4{
+//   color: #fff !important;
+// }
+// }
+.header_bg {
+  background: linear-gradient(135deg, #2c3e50, #34495e) !important;
+
+  // color: #fff !important;
+  h5,
+  h6,
+  h4 {
+    color: #fff !important;
+  }
+}
+
+.MuiDataGrid-columnHeaders {
+  background: linear-gradient(135deg, #2c3e50, #2c3e50) !important;
+  color: #fff !important;
+}
+
+.MuiDataGridVariables-3851315942 {
+  --DataGrid-t-header-background-base: linear-gradient(135deg, #2c3e50, #2c3e50) !important;
+  // color: #fff !important;
+
+}
+
+.css-jx4txk-MuiDataGrid-root .MuiDataGrid-columnHeaders {
+  background: linear-gradient(135deg, #2c3e50, #2c3e50) !important;
+  // .MuiDataGrid-iconButtonContainer {
+  //   color: #fff !important;
+  // }
+}
+
+.MuiDataGrid-sortIcon {
+  color: #fff !important;
+}
+
+/* 3-dot menu icon */
+.MuiDataGrid-menuIcon {
+  color: #fff !important;
+}
+
+/* Icon button (wraps SVG icons) */
+.MuiDataGrid-iconButtonContainer svg {
+  fill: #fff !important;
+}
+
+/* Column separator */
+.MuiDataGrid-columnSeparator {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.primary-btn {
+  background-color: #f18752 !important;
+  color: #000 !important;
+  font-weight: 600;
+  white-space: nowrap;
+  border: none;
+}
+
+.primary-btn:hover,
+.primary-btn:focus {
+  background-color: #e07a45 !important;
+}
+
+.danger-btn {
+  background-color: #ff4c52 !important;
+  color: #000 !important;
+  font-weight: 600;
+  white-space: nowrap;
+  border: none;
+}
+
+.danger-btn:hover,
+.danger-btn:focus {
+  background-color: #e03f45 !important;
+}
+
+.update-btn {
+  background-color: #356eafff !important;
+  color: #fff !important;
+  font-weight: 600;
+  white-space: nowrap;
+  border: none;
+}
+
+.disabled-btn {
+  background-color: #d3d3d3 !important;
+  color: #7a7a7a !important;
+  font-weight: 600;
+  white-space: nowrap;
+  border: none;
+
+}
+
+
+
+.css-1pe4mpk-MuiDataGrid-root .MuiDataGrid-columnHeaders {
+  background: linear-gradient(135deg, #131f36, #b2b7be) !important;
+  color: #fff !important;
+}
+
+.css-rvoa5x-MuiTypography-root-MuiDialogTitle-root,
+.css-qwuqbp-MuiTypography-root-MuiDialogTitle-root {
+  background: linear-gradient(135deg, #131f36, #b2b7be) !important;
+  color: #fff !important;
+}
